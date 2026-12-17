@@ -37,10 +37,11 @@ jobs:
       - name: Generate SHA-256 checksums
         shell: pwsh
         run: |
-          Get-ChildItem dist -File | ForEach-Object {
+          $lines = Get-ChildItem dist -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | ForEach-Object {
             $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
             "$hash  $($_.Name)"
-          } | Out-File -FilePath dist/SHA256SUMS.txt -Encoding utf8
+          }
+          Set-Content -Path dist/SHA256SUMS.txt -Value $lines -Encoding utf8
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
