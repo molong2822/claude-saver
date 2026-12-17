@@ -3,6 +3,12 @@
   "name": "Claude Saver",
   "version": "0.1.0",
   "description": "Lightweight local token saver for claude.ai",
-  "permissions": ["activeTab"],
-  "host_permissions": ["http://127.0.0.1:4949/*"]
+  "permissions": ["clipboardWrite"],
+  "host_permissions": ["http://127.0.0.1:4949/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"]
+    }
+  ]
 }
