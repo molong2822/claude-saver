@@ -26,15 +26,15 @@ jobs:
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
           go build -o dist\claude-saver.exe .\cmd\claude-saver
 
-      - name: Compile Inno Setup installer
+      - name: Install Inno Setup & compile installer
         shell: pwsh
         run: |
+          winget install --id JRSoftware.InnoSetup -e --silent --accept-package-agreements --accept-source-agreements
           $iscc = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
-          if (Test-Path $iscc) {
-            & $iscc "scripts\installer.iss"
-          } else {
-            Write-Warning "ISCC.exe not found; skipping ClaudeSaver-Setup.exe"
-          }
+          if (-not (Test-Path $iscc)) { $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Source }
+          if (-not $iscc) { throw "ISCC.exe not found after Inno Setup install" }
+          & $iscc "scripts\installer.iss"
+          Test-Path "dist\ClaudeSaver-Setup.exe" | Should -BeTrue
 
       - name: Package extension zip
         shell: pwsh

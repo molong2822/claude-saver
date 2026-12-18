@@ -1,6 +1,6 @@
 ﻿[Setup]
 AppName=Claude Saver
-AppVersion=0.1.6
+AppVersion=0.1.7
 DefaultDirName={localappdata}\ClaudeSaver
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -18,4 +18,5 @@ Name: "{userstartup}\Claude Saver"; Filename: "{app}\claude-saver.exe"; WorkingD
 [Run]
 Filename: "{app}\claude-saver.exe"; Description: "Start Claude Saver now"; Flags: nowait postinstall skipifsilent runhidden
 Filename: "https://microsoftedge.microsoft.com/addons"; Description: "Open Browser Extension Store"; Flags: shellexec postinstall skipifsilent
+
 

@@ -1,7 +1,7 @@
 ﻿{
     "manifest_version":  3,
     "name":  "Claude Saver",
-    "version":  "0.1.6",
+    "version":  "0.1.7",
     "description":  "Lightweight local token saver for claude.ai",
     "permissions":  [
                         "clipboardWrite",
