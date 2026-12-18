@@ -1,0 +1,22 @@
+﻿<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { width: 240px; margin: 0; padding: 14px; font-family: system-ui, sans-serif; background: #131620; color: #e6edf3; }
+    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7280; }
+    .dot.ok { background: #22d3ee; }
+    .dot.err { background: #ef4444; }
+    .title { font-size: 14px; font-weight: 600; }
+    .sub { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
+    a.btn { display: block; text-align: center; padding: 8px; border-radius: 6px; text-decoration: none; font-size: 12px; background: #22d3ee; color: #131620; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="row"><div id="dot" class="dot"></div><div class="title">Claude Saver</div></div>
+  <div id="status" class="sub">Checking daemon...</div>
+  <a id="download" class="btn" href="https://github.com/molong2822/claude-saver/releases/latest" target="_blank" style="display:none;">Download Windows Setup</a>
+  <script src="popup.js"></script>
+</body>
+</html>
