@@ -1,22 +1,176 @@
 ﻿<!doctype html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <style>
-    body { width: 240px; margin: 0; padding: 14px; font-family: system-ui, sans-serif; background: #131620; color: #e6edf3; }
-    .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6b7280; }
-    .dot.ok { background: #22d3ee; }
-    .dot.err { background: #ef4444; }
-    .title { font-size: 14px; font-weight: 600; }
-    .sub { font-size: 12px; color: #9ca3af; margin-bottom: 12px; }
-    a.btn { display: block; text-align: center; padding: 8px; border-radius: 6px; text-decoration: none; font-size: 12px; background: #22d3ee; color: #131620; font-weight: 600; }
+    * { box-sizing: border-box; }
+    body {
+      width: 280px;
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: #1a1917;
+      color: #f4f3ef;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #d97757;
+      background: rgba(217, 119, 87, 0.14);
+      border: 1px solid rgba(217, 119, 87, 0.35);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+    .card {
+      background: #252422;
+      border: 1px solid #35332f;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #6f6c66;
+      flex-shrink: 0;
+    }
+    .dot.ok {
+      background: #d97757;
+      box-shadow: 0 0 8px rgba(217, 119, 87, 0.65);
+    }
+    .dot.err {
+      background: #e05d4f;
+    }
+    .status-text {
+      font-size: 12px;
+      color: #cfccc4;
+      line-height: 1.35;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: #f4f3ef;
+    }
+    .toggle-sub {
+      font-size: 11px;
+      color: #9e9b93;
+      margin-top: 2px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: #3a3834;
+      border-radius: 999px;
+      transition: 0.18s ease;
+      border: 1px solid #4a4741;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 2px;
+      bottom: 2px;
+      background: #f4f3ef;
+      border-radius: 50%;
+      transition: 0.18s ease;
+    }
+    input:checked + .slider {
+      background: #d97757;
+      border-color: #d97757;
+    }
+    input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      background: #d97757;
+      color: #1a1917;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { background: #e38668; }
+    .footer {
+      text-align: center;
+      font-size: 10px;
+      color: #7c7972;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body>
-  <div class="row"><div id="dot" class="dot"></div><div class="title">Claude Saver</div></div>
-  <div id="status" class="sub">Checking daemon...</div>
-  <a id="download" class="btn" href="https://github.com/molong2822/claude-saver/releases/latest" target="_blank" style="display:none;">Download Windows Setup</a>
+  <div class="header">
+    <div class="brand">Claude Saver</div>
+    <span id="modeBadge" class="badge">TIER 1</span>
+  </div>
+
+  <div class="card">
+    <div class="status-row">
+      <div id="dot" class="dot"></div>
+      <div id="status" class="status-text">Checking local daemon...</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toggle-row">
+      <div>
+        <div class="toggle-label">Tier 2 Compression</div>
+        <div class="toggle-sub">Fold stack traces &amp; repeated logs</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="tierToggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+
+  <a id="download" class="btn" href="https://github.com/molong2822/claude-saver/releases/latest" target="_blank" style="display:none;">
+    Download Windows Setup
+  </a>
+
+  <div class="footer">127.0.0.1:4949 · local only</div>
   <script src="popup.js"></script>
 </body>
 </html>

@@ -1,53 +1,57 @@
-name: Release Windows & Extension
+﻿name: Release Windows & Extension
 
 on:
   push:
     tags:
-      - "v*.*.*"
+      - "v*"
 
 permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  build-release:
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Go
+      - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.23"
-          cache: true
+          go-version-file: go.mod
 
-      - name: Build Windows binary
+      - name: Build daemon
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $env:GOOS = "windows"
-          $env:GOARCH = "amd64"
-          go build -ldflags="-s -w" -o dist/claude-saver.exe ./cmd/claude-saver
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          go build -o dist\claude-saver.exe .\cmd\claude-saver
 
-      - name: Package browser extension
+      - name: Compile Inno Setup installer
         shell: pwsh
         run: |
-          Compress-Archive -Path adapters/extension/* -DestinationPath dist/claude-saver-extension.zip -Force
-
-      - name: Generate SHA-256 checksums
-        shell: pwsh
-        run: |
-          $lines = Get-ChildItem dist -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-            "$hash  $($_.Name)"
+          $iscc = "$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe"
+          if (Test-Path $iscc) {
+            & $iscc "scripts\installer.iss"
+          } else {
+            Write-Warning "ISCC.exe not found; skipping ClaudeSaver-Setup.exe"
           }
-          Set-Content -Path dist/SHA256SUMS.txt -Value $lines -Encoding utf8
 
-      - name: Publish GitHub Release
+      - name: Package extension zip
+        shell: pwsh
+        run: |
+          $stage = "dist\ext-stage"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item -Recurse -Force "adapters\extension\*" $stage
+          Get-ChildItem -Path $stage -Recurse -Filter "*.map" | Remove-Item -Force
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\claude-saver-extension.zip" -Force
+          Remove-Item -Recurse -Force $stage
+
+      - name: Upload Release Assets
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dist/claude-saver.exe
-            dist/claude-saver-extension.zip
-            dist/SHA256SUMS.txt
+            dist\claude-saver.exe
+            dist\ClaudeSaver-Setup.exe
+            dist\claude-saver-extension.zip
           generate_release_notes: true
